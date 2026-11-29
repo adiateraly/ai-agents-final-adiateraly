@@ -12,13 +12,13 @@
 
 ## Important Commits
 
-- Commit hash: (write the hash of commit 1 here)
-- Description: tool schemas, permissions, approval and executor
-- Link: (paste the link of commit 1 here)
+- Commit hash: 297902a
+- Description: tool descriptions, permission policy, approval, executor, trace and tool-using assistant, with tests.
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/297902a
 
-- Commit hash: (write the hash of commit 2 here)
-- Description: tool-using assistant, trace, `chat` command and tests
-- Link: (paste the link of commit 2 here)
+- Commit hash: 0ca7c6d
+- Description: week 13 report and updated PROJECT.md.
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/0ca7c6d
 
 ## Current Functionality
 
