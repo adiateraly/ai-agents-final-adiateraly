@@ -4,6 +4,7 @@ Commands:
     python main.py "your question"      ask the LLM (same as: ask)
     python main.py ask "your question"  ask the LLM
     python main.py course AI101         LLM summary of a course (checked JSON)
+    python main.py chat "question"      the LLM chooses and uses tools
     python main.py data S001            show the fake data (no LLM, no key)
     python main.py data AI101
 """
@@ -12,8 +13,10 @@ import json
 import sys
 
 from src import tools
+from src.approval import ask_approval
 from src.model_client import LLMError, complete, load_env
 from src.structured import StructuredOutputError, summarize_course
+from src.tool_agent import answer_with_tools
 from src.validation import check_course_id, check_student_id
 
 SYSTEM_PROMPT = (
@@ -49,6 +52,14 @@ def show_data(identifier):
         raise ValueError("Use an ID like S001 or AI101.")
 
 
+def chat(question):
+    """Let the LLM choose tools. Print the tool calls and the answer."""
+    result = answer_with_tools(question, approve=ask_approval)
+    for item in result["tool_results"]:
+        print("[tool] {}({}) -> {}".format(item["tool"], json.dumps(item["arguments"]), item["outcome"]["status"]))
+    print(result["answer"])
+
+
 def main():
     load_env()
     args = sys.argv[1:]
@@ -60,6 +71,8 @@ def main():
             print(json.dumps(summarize_course(args[1]), indent=2))
         elif command == "data" and len(args) == 2:
             show_data(args[1])
+        elif command == "chat":
+            chat(" ".join(args[1:]))
         elif command == "ask":
             print(ask(" ".join(args[1:])))
         else:

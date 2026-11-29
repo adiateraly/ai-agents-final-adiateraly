@@ -99,7 +99,11 @@ def _error_text(http_error):
 
 
 def _parse_answer(result):
-    """Turn the raw API answer into {"text": str, "tool_calls": list}."""
+    """Turn the raw API answer into {"text", "tool_calls", "message"}.
+
+    "message" is the assistant message in the format the API wants back
+    when we send tool results (so the agent can continue the conversation).
+    """
     try:
         message = result["choices"][0]["message"]
     except (KeyError, IndexError, TypeError):
@@ -107,6 +111,7 @@ def _parse_answer(result):
 
     text = message.get("content") or ""
     tool_calls = []
+    raw_calls = []
     for call in message.get("tool_calls") or []:
         try:
             name = call["function"]["name"]
@@ -116,8 +121,14 @@ def _parse_answer(result):
             raise LLMError("The model sent a tool call that cannot be read.")
         if not isinstance(arguments, dict):
             raise LLMError("The tool arguments must be a JSON object.")
-        tool_calls.append({"id": call.get("id", ""), "name": name, "arguments": arguments})
-    return {"text": text, "tool_calls": tool_calls}
+        call_id = call.get("id", "")
+        tool_calls.append({"id": call_id, "name": name, "arguments": arguments})
+        raw_calls.append({"id": call_id, "type": "function", "function": {"name": name, "arguments": raw_args}})
+
+    assistant_message = {"role": "assistant", "content": text or None}
+    if raw_calls:
+        assistant_message["tool_calls"] = raw_calls
+    return {"text": text, "tool_calls": tool_calls, "message": assistant_message}
 
 
 def complete(messages, tools=None):

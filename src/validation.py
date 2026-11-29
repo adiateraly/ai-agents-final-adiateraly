@@ -8,6 +8,8 @@ from datetime import datetime
 
 STUDENT_ID_PATTERN = re.compile(r"S\d{3}")
 COURSE_ID_PATTERN = re.compile(r"[A-Z]{2,4}\d{3}")
+FILE_NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,40}\.(txt|md)")
+MAX_PLAN_LENGTH = 5000
 
 
 def is_valid_date(text):
@@ -37,12 +39,29 @@ def check_course_id(value):
     return None
 
 
+def check_file_name(value):
+    if not isinstance(value, str):
+        return "file_name must be a text"
+    if not FILE_NAME_PATTERN.fullmatch(value):
+        return "file_name must be a simple name that ends with .txt or .md (no folders)"
+    return None
+
+
+def check_plan_content(value):
+    if not isinstance(value, str) or not value.strip():
+        return "content must be a non-empty text"
+    if len(value) > MAX_PLAN_LENGTH:
+        return "content is too long (maximum {} characters)".format(MAX_PLAN_LENGTH)
+    return None
+
+
 # For every tool: which arguments it needs and how to check each one.
 ARGUMENT_RULES = {
     "get_student_courses": {"student_id": check_student_id},
     "get_course_info": {"course_id": check_course_id},
     "get_course_deadlines": {"course_id": check_course_id},
     "get_course_notes": {"course_id": check_course_id},
+    "save_study_plan": {"file_name": check_file_name, "content": check_plan_content},
 }
 
 
@@ -99,6 +118,9 @@ def validate_tool_output(tool_name, result):
     elif tool_name == "get_course_notes":
         if not isinstance(result, str):
             problem = "notes must be a text"
+    elif tool_name == "save_study_plan":
+        if not isinstance(result, dict) or "saved" not in result:
+            problem = "save result must say where the file was saved"
     else:
         problem = "Unknown tool: {}".format(tool_name)
     if problem:
