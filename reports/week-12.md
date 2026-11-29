@@ -12,8 +12,6 @@
 
 ## Important Commits
 
-## Important Commits
-
 - Commit hash: 4656c45
 - Description: fake data, four tools, validation and structured output.
 - Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/4656c45
@@ -48,7 +46,6 @@ I can run `python main.py data S001` to see the fake data without an API key. I 
 - Why we check inputs before using them (IDs, types, dates).
 - Why tools should return an error object instead of crashing.
 - How to test code that uses an LLM, with a fake model.
-- AI help: I used an AI assistant (Claude) to write the first version of the code and the guide. I ran and tested the code and I am learning to explain every part.
 
 ## Next Week
 
