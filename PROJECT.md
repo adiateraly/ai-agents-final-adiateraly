@@ -3,11 +3,12 @@
 An AI agent for university students. It answers questions about courses and deadlines and builds a study plan.
 Project for CSS 4007. Level A (autonomous agent).
 
-## What works now (week 13)
+## What works now (week 14)
 
 - The program sends a question to an LLM (OpenAI API) and prints the answer. Errors are handled (no key, wrong key, wrong model, no internet, bad answer).
 - Fake data and four read-only tools (student courses, course info, deadlines, notes). Arguments and results are checked. The LLM can return a checked JSON summary of a course.
 - The LLM chooses tools by itself. A permission policy and a user approval protect the tool that writes a file. Every tool call is saved in a trace.
+- The agent works in many steps: it makes a plan, uses tools, keeps a state, changes the plan after an error and stops with a clear reason.
 
 ## What you need
 
@@ -34,7 +35,10 @@ python main.py "Say hello in one short sentence."   # ask the LLM
 python main.py course AI101                          # LLM summary as checked JSON
 python main.py data S001                             # show the fake data (no key needed)
 python main.py chat "When is the AI101 exam?"        # the LLM chooses tools
+python main.py agent "Find all deadlines for student S001 and generate a chronological study plan."
 ```
+
+The agent saves a trace of every run in the `logs/` folder.
 
 ## Run the tests
 
@@ -43,6 +47,16 @@ python -m unittest -v
 ```
 
 The tests use a fake model and need no key and no internet.
+
+## How the agent works
+
+```text
+Goal -> plan -> choose action (LLM) -> permission check -> argument check -> approval (if needed)
+     -> run tool -> observe result (untrusted data) -> update state + trace -> check limits
+     -> continue / change plan / stop -> check the result -> final answer
+```
+
+State (`src/state.py`) keeps: goal, plan, steps, tool calls, facts found, errors, warnings and the stop reason.
 
 ## Tools and permissions
 
@@ -72,5 +86,13 @@ Any other tool name is denied. The rules are in `src/permissions.py` and are che
 | `src/executor.py` | Runs one tool call safely |
 | `src/tool_agent.py` | Simple tool-using assistant (level C) |
 | `src/trace.py` | Trace of actions (secrets hidden) |
+| `src/state.py` | State of the agent |
+| `src/planner.py` | Plan and new plan |
+| `src/limits.py` | Execution limits |
+| `src/agent.py` | The autonomous agent loop |
 | `tests/` | Automatic tests |
 | `reports/` | Proposal, weekly reports, final report |
+
+## AI assistance
+
+An AI assistant (Claude) helped to write the code.
