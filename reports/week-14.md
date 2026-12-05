@@ -12,13 +12,13 @@
 
 ## Important Commits
 
-- Commit hash: (write the hash of commit 1 here)
+- Commit hash: 64b44ad
 - Description: state, planner, limits and agent loop
-- Link: (paste the link of commit 1 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/64b44ad
 
-- Commit hash: (write the hash of commit 2 here)
+- Commit hash: 15896e5
 - Description: paper selection, `agent` command and tests
-- Link: (paste the link of commit 2 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/15896e5
 
 ## Current Functionality
 
