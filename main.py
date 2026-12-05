@@ -5,18 +5,22 @@ Commands:
     python main.py ask "your question"  ask the LLM
     python main.py course AI101         LLM summary of a course (checked JSON)
     python main.py chat "question"      the LLM chooses and uses tools
+    python main.py agent "goal"         the agent works in many steps (plan, tools, state)
     python main.py data S001            show the fake data (no LLM, no key)
     python main.py data AI101
 """
 
 import json
 import sys
+from datetime import datetime
 
 from src import tools
+from src.agent import run_agent
 from src.approval import ask_approval
 from src.model_client import LLMError, complete, load_env
 from src.structured import StructuredOutputError, summarize_course
 from src.tool_agent import answer_with_tools
+from src.trace import Trace
 from src.validation import check_course_id, check_student_id
 
 SYSTEM_PROMPT = (
@@ -60,6 +64,21 @@ def chat(question):
     print(result["answer"])
 
 
+def run_goal(goal):
+    """Run the agent for a goal, print the result and save the trace in logs/."""
+    trace = Trace(goal)
+    result = run_agent(goal, approve=ask_approval, trace=trace)
+    state = result["state"]
+    print("Plan:")
+    for number, step in enumerate(state.plan, start=1):
+        print("  {}. {}".format(number, step))
+    print("\n" + result["answer"] + "\n")
+    print("Status: {} (stop reason: {})".format(result["status"], result["stop_reason"]))
+    print("Steps: {}, tool calls: {}, replans: {}".format(state.steps_taken, state.tool_calls_made, state.replans))
+    name = "logs/trace-{}.json".format(datetime.now().strftime("%Y%m%d-%H%M%S"))
+    print("Trace saved:", trace.save(name))
+
+
 def main():
     load_env()
     args = sys.argv[1:]
@@ -71,6 +90,8 @@ def main():
             print(json.dumps(summarize_course(args[1]), indent=2))
         elif command == "data" and len(args) == 2:
             show_data(args[1])
+        elif command == "agent":
+            run_goal(" ".join(args[1:]))
         elif command == "chat":
             chat(" ".join(args[1:]))
         elif command == "ask":
