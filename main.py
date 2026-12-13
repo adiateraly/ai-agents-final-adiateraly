@@ -75,6 +75,10 @@ def run_goal(goal):
     print("\n" + result["answer"] + "\n")
     print("Status: {} (stop reason: {})".format(result["status"], result["stop_reason"]))
     print("Steps: {}, tool calls: {}, replans: {}".format(state.steps_taken, state.tool_calls_made, state.replans))
+    if result["verification"]:
+        print("Verification: {}".format(result["verification"]))
+    for warning in state.warnings:
+        print("Warning:", warning)
     name = "logs/trace-{}.json".format(datetime.now().strftime("%Y%m%d-%H%M%S"))
     print("Trace saved:", trace.save(name))
 

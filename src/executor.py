@@ -8,12 +8,11 @@ Order of the checks (every step is enforced in code):
     5. output      -> is the result valid?
 """
 
-from src.approval import ask_approval  # noqa: F401  (used by callers)
+from src.limits import MAX_RETRIES as MAX_TOOL_RETRIES
 from src.permissions import check_permission
 from src.tools import TOOL_FUNCTIONS
 from src.validation import validate_tool_args, validate_tool_output
 
-MAX_TOOL_RETRIES = 2
 TEMPORARY_ERRORS = (TimeoutError, ConnectionError)
 
 

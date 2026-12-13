@@ -5,7 +5,7 @@ what was found and what went wrong.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -17,7 +17,9 @@ class AgentState:
     replans: int = 0
     facts: List[dict] = field(default_factory=list)   # results of tools that worked
     errors: List[dict] = field(default_factory=list)  # tool calls that failed
-    status: str = "running"  # running, completed, partial, failed
+    warnings: List[str] = field(default_factory=list)  # for example: suspicious text
+    failure_counts: Dict[str, int] = field(default_factory=dict)  # tool -> number of failures
+    status: str = "running"  # running, completed, partial, failed, unverified
     stop_reason: Optional[str] = None
     final_answer: Optional[str] = None
 
@@ -26,6 +28,8 @@ class AgentState:
 
     def add_error(self, tool: str, arguments: dict, status: str, error: Optional[str]) -> None:
         self.errors.append({"tool": tool, "arguments": arguments, "status": status, "error": error})
+        if status == "tool_failed":
+            self.failure_counts[tool] = self.failure_counts.get(tool, 0) + 1
 
     def summary(self) -> dict:
         """A small copy of the state for the trace and the output."""
@@ -37,6 +41,7 @@ class AgentState:
             "replans": self.replans,
             "facts_found": len(self.facts),
             "errors": len(self.errors),
+            "warnings": len(self.warnings),
             "status": self.status,
             "stop_reason": self.stop_reason,
         }

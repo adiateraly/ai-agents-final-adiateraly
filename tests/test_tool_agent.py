@@ -31,7 +31,8 @@ class ToolAgentTests(unittest.TestCase):
             text_response("I could not find course CS999."),
         ])
         result = answer_with_tools("Exam date for CS999?", llm=llm)
-        outcome = json.loads(llm.calls[1]["messages"][-1]["content"])
+        content = llm.calls[1]["messages"][-1]["content"]
+        outcome = json.loads(content[content.index("{"):content.rindex("}") + 1])
         self.assertEqual(outcome["error"], "Course not found")
         self.assertIn("could not find", result["answer"])
 

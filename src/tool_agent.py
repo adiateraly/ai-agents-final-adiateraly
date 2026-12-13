@@ -3,9 +3,8 @@
 Flow:  question -> LLM -> tool call -> run tool -> result to LLM -> answer
 """
 
-import json
-
 from src.executor import execute_tool
+from src.guardrails import tool_message
 from src.model_client import complete
 from src.tool_schemas import TOOL_DEFINITIONS
 from src.trace import Trace
@@ -37,7 +36,7 @@ def answer_with_tools(question, llm=complete, approve=None, trace=None, max_roun
         for call in response["tool_calls"]:
             outcome = execute_tool(call["name"], call["arguments"], approve=approve, trace=trace)
             tool_results.append({"tool": call["name"], "arguments": call["arguments"], "outcome": outcome})
-            messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(outcome)})
+            messages.append(tool_message(call["id"], outcome))
     return {
         "answer": "I could not finish. I used too many tool rounds.",
         "stopped": "max_rounds",

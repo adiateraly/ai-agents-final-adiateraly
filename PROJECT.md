@@ -3,12 +3,13 @@
 An AI agent for university students. It answers questions about courses and deadlines and builds a study plan.
 Project for CSS 4007. Level A (autonomous agent).
 
-## What works now (week 14)
+## What works now (week 15)
 
 - The program sends a question to an LLM (OpenAI API) and prints the answer. Errors are handled (no key, wrong key, wrong model, no internet, bad answer).
 - Fake data and four read-only tools (student courses, course info, deadlines, notes). Arguments and results are checked. The LLM can return a checked JSON summary of a course.
 - The LLM chooses tools by itself. A permission policy and a user approval protect the tool that writes a file. Every tool call is saved in a trace.
 - The agent works in many steps: it makes a plan, uses tools, keeps a state, changes the plan after an error and stops with a clear reason.
+- Guardrails: limits, untrusted-data markers, injection warnings, repeated-failure stop, and a check of the final result (completed, partial, failed, unverified).
 
 ## What you need
 
@@ -70,6 +71,16 @@ State (`src/state.py`) keeps: goal, plan, steps, tool calls, facts found, errors
 
 Any other tool name is denied. The rules are in `src/permissions.py` and are checked in code, not only in the prompt.
 
+## Guardrails
+
+- **Permissions and approval:** only allowed tools run. Writing a file needs a yes from the user.
+- **Argument checks:** wrong types, IDs, file names and long texts are rejected before a tool runs.
+- **Prompt injection:** tool results are wrapped as untrusted data, suspicious text is flagged in the trace, and forbidden actions are blocked by the code.
+- **Limits:** `MAX_STEPS`, `MAX_TOOL_CALLS`, `MAX_REPLANS`, `MAX_RETRIES`, `MAX_TOOL_FAILURES` in `src/limits.py`.
+- **Failure recovery:** temporary tool errors are retried, then the agent stops with a clear reason.
+- **Verification:** the final answer is checked against the data found by the tools.
+- **Trace:** every action is saved. API keys are hidden.
+
 ## Files
 
 | File | What it does |
@@ -90,9 +101,11 @@ Any other tool name is denied. The rules are in `src/permissions.py` and are che
 | `src/planner.py` | Plan and new plan |
 | `src/limits.py` | Execution limits |
 | `src/agent.py` | The autonomous agent loop |
+| `src/guardrails.py` | Untrusted-data markers and injection warnings |
+| `src/verify.py` | Checks the final answer |
 | `tests/` | Automatic tests |
 | `reports/` | Proposal, weekly reports, final report |
 
 ## AI assistance
 
-An AI assistant (Claude) helped to write the code.
+An AI assistant (Claude) helped to write the code. I ran and tested the code, and I am responsible for understanding and explaining it.

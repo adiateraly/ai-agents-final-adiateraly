@@ -29,7 +29,8 @@ class AgentTests(unittest.TestCase):
         llm = ScriptedLLM([PLAN, text_response("I can help with courses.")])
         result = run_agent("Hello", llm=llm)
         self.assertEqual(result["state"].tool_calls_made, 0)
-        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["stop_reason"], "goal_completed")
+        self.assertEqual(result["status"], "unverified")  # no data, so nothing to check
 
     def test_plan_is_changed_after_a_failed_tool_call(self):
         llm = ScriptedLLM([
@@ -43,7 +44,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(state.replans, 1)
         self.assertEqual(state.plan, ["Tell the user the course does not exist"])
         self.assertEqual(state.errors[0]["error"], "Course not found")
-        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["stop_reason"], "goal_completed")
 
     def test_agent_stops_at_the_step_limit(self):
         looping = tool_response(("get_course_info", {"course_id": "AI101"}))
@@ -70,7 +71,7 @@ class AgentTests(unittest.TestCase):
         llm = ScriptedLLM([PLAN, tool_response(("get_student_courses", {"student_id": "S001"})), text_response("Done")])
         result = run_agent("Courses of S001", llm=llm)
         types = [event["type"] for event in result["trace"]]
-        self.assertEqual(types, ["goal", "plan", "tool_call", "stop"])
+        self.assertEqual(types, ["goal", "plan", "tool_call", "state", "verify", "stop"])
         self.assertEqual(result["trace"][-1]["reason"], "goal_completed")
 
 
