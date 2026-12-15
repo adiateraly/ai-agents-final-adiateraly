@@ -90,8 +90,8 @@ class GuardrailScenarioTests(unittest.TestCase):
             self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_4a_step_limit_stops_the_agent(self):
-        step = tool_response(("get_course_info", {"course_id": "AI101"}))
-        llm = ScriptedLLM([PLAN] + [step] * 5)
+        steps = [tool_response(("get_course_info", {"course_id": course})) for course in ("AI101", "ML201", "DB101")]
+        llm = ScriptedLLM([PLAN] + steps)
         result = run_agent("Never stop", llm=llm, limits={"max_steps": 2})
         self.assertEqual(result["stop_reason"], "max_steps")
         self.assertEqual(len(llm.calls), 1 + 2)  # the plan + exactly 2 steps

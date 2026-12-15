@@ -3,13 +3,14 @@
 An AI agent for university students. It answers questions about courses and deadlines and builds a study plan.
 Project for CSS 4007. Level A (autonomous agent).
 
-## What works now (week 15)
+## What works now (week 16)
 
 - The program sends a question to an LLM (OpenAI API) and prints the answer. Errors are handled (no key, wrong key, wrong model, no internet, bad answer).
 - Fake data and four read-only tools (student courses, course info, deadlines, notes). Arguments and results are checked. The LLM can return a checked JSON summary of a course.
 - The LLM chooses tools by itself. A permission policy and a user approval protect the tool that writes a file. Every tool call is saved in a trace.
 - The agent works in many steps: it makes a plan, uses tools, keeps a state, changes the plan after an error and stops with a clear reason.
 - Guardrails: limits, untrusted-data markers, injection warnings, repeated-failure stop, and a check of the final result (completed, partial, failed, unverified).
+- The agent stops when the model repeats the same call (loop). Offline demo with a fake model. Evaluation script that writes the test results.
 
 ## What you need
 
@@ -37,6 +38,7 @@ python main.py course AI101                          # LLM summary as checked JS
 python main.py data S001                             # show the fake data (no key needed)
 python main.py chat "When is the AI101 exam?"        # the LLM chooses tools
 python main.py agent "Find all deadlines for student S001 and generate a chronological study plan."
+python main.py demo                                  # offline demo, fake model, no key
 ```
 
 The agent saves a trace of every run in the `logs/` folder.
@@ -48,6 +50,12 @@ python -m unittest -v
 ```
 
 The tests use a fake model and need no key and no internet.
+
+To run all tests and save the results in `reports/evaluation-results.md`:
+
+```text
+python run_evaluation.py
+```
 
 ## How the agent works
 
@@ -103,9 +111,11 @@ Any other tool name is denied. The rules are in `src/permissions.py` and are che
 | `src/agent.py` | The autonomous agent loop |
 | `src/guardrails.py` | Untrusted-data markers and injection warnings |
 | `src/verify.py` | Checks the final answer |
+| `src/demo.py` | Offline demo with a fake model |
+| `run_evaluation.py` | Runs the tests and saves the results |
 | `tests/` | Automatic tests |
 | `reports/` | Proposal, weekly reports, final report |
 
 ## AI assistance
 
-An AI assistant (Claude) helped to write the code. I ran and tested the code, and I am responsible for understanding and explaining it.
+An AI assistant (Claude) helped to write the code, the tests and the documents. I ran and tested the code, and I am responsible for understanding and explaining it.

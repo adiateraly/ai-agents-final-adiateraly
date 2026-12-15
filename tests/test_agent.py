@@ -47,9 +47,9 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["stop_reason"], "goal_completed")
 
     def test_agent_stops_at_the_step_limit(self):
-        looping = tool_response(("get_course_info", {"course_id": "AI101"}))
-        llm = ScriptedLLM([PLAN] + [looping] * 10)
-        result = run_agent("Loop forever", llm=llm, limits={"max_steps": 3})
+        steps = [tool_response(("get_course_info", {"course_id": course})) for course in ("AI101", "ML201", "DB101")]
+        llm = ScriptedLLM([PLAN] + steps * 2)
+        result = run_agent("Many steps", llm=llm, limits={"max_steps": 3})
         self.assertEqual(result["stop_reason"], "max_steps")
         self.assertEqual(result["state"].steps_taken, 3)
         self.assertEqual(result["status"], "partial")

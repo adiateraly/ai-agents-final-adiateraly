@@ -5,12 +5,14 @@ MAX_TOOL_CALLS = 15    # how many tool calls the agent may make
 MAX_REPLANS = 2        # how many times the plan may be changed after errors
 MAX_RETRIES = 2        # temporary tool errors: tries after the first one (see executor.py)
 MAX_TOOL_FAILURES = 2  # the same tool may fail (after all retries) only this many times
+MAX_SAME_CALLS = 2     # the same tool with the same arguments may be called only this many times
 
 DEFAULT_LIMITS = {
     "max_steps": MAX_STEPS,
     "max_tool_calls": MAX_TOOL_CALLS,
     "max_replans": MAX_REPLANS,
     "max_tool_failures": MAX_TOOL_FAILURES,
+    "max_same_calls": MAX_SAME_CALLS,
 }
 
 

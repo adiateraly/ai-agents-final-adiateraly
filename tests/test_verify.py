@@ -38,6 +38,29 @@ class VerifyTests(unittest.TestCase):
     def test_empty_answer_is_failed(self):
         self.assertEqual(verify_result(make_state("x", "  "))["status"], "failed")
 
+    def test_dates_written_in_words_are_accepted(self):
+        answer = "December 10, 2026: A. 12 December 2026: C. Dec 15, 2026: B. December 18th, 2026: D."
+        result = verify_result(make_state("Make a study plan", answer))
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["missing"], [])
+        self.assertTrue(result["order_ok"])
+
+    def test_wrong_year_or_day_in_words_is_not_accepted(self):
+        answer = "December 10, 2025 and December 1, 2026 and December 15, 2026 and December 18, 2026"
+        result = verify_result(make_state("Make a study plan", answer))
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["missing"], ["2026-12-10", "2026-12-12"])
+
+    def test_wrong_order_in_words_is_partial(self):
+        answer = "December 18, 2026, December 15, 2026, December 12, 2026, December 10, 2026"
+        self.assertEqual(verify_result(make_state("Make a study plan", answer))["status"], "partial")
+
+    def test_list_by_course_and_then_a_plan_in_order_is_completed(self):
+        answer = ("AI101: December 10, 2026 and December 15, 2026. ML201: December 12, 2026 and December 18, 2026. "
+                  "Plan: December 10, 2026, December 12, 2026, December 15, 2026, December 18, 2026.")
+        result = verify_result(make_state("Make a chronological study plan", answer))
+        self.assertEqual(result["status"], "completed")
+        self.assertTrue(result["order_ok"])
 
 if __name__ == "__main__":
     unittest.main()
