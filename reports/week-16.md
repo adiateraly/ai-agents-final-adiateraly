@@ -14,13 +14,13 @@
 
 ## Important Commits
 
-- Commit hash: (write the hash of commit 1 here)
+- Commit hash: 9f6f5f0
 - Description: loop detection, new tests and offline demo
-- Link: (paste the link of commit 1 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/9f6f5f0
 
-- Commit hash: (write the hash of commit 2 here)
+- Commit hash: 3e1f86b
 - Description: evaluation script, evaluation report and paper presentation notes
-- Link: (paste the link of commit 2 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/3e1f86b
 
 ## Current Functionality
 
