@@ -3,7 +3,7 @@
 An AI agent for university students. It answers questions about courses and deadlines and builds a study plan.
 Project for CSS 4007. Level A (autonomous agent).
 
-## What works now (week 16)
+## What works now (week 17)
 
 - The program sends a question to an LLM (OpenAI API) and prints the answer. Errors are handled (no key, wrong key, wrong model, no internet, bad answer).
 - Fake data and four read-only tools (student courses, course info, deadlines, notes). Arguments and results are checked. The LLM can return a checked JSON summary of a course.
@@ -115,6 +115,14 @@ Any other tool name is denied. The rules are in `src/permissions.py` and are che
 | `run_evaluation.py` | Runs the tests and saves the results |
 | `tests/` | Automatic tests |
 | `reports/` | Proposal, weekly reports, final report |
+
+## Known limitations
+
+- The data is fake and small (3 courses, 3 students).
+- The tests use a fake model. Real model answers can be different, so the agent must always check and limit them.
+- The injection detector uses a list of phrases. New phrases can pass it. The strong protection is the permission policy, not the detector.
+- The verification checks dates only (deadlines and exam dates).
+- One agent, no memory between runs.
 
 ## AI assistance
 
