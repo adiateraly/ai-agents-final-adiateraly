@@ -10,13 +10,13 @@
 
 ## Important Commits
 
-- Commit hash: (write the hash of commit 1 here)
+- Commit hash: db17082
 - Description: final README and final report
-- Link: (paste the link of commit 1 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/db17082
 
-- Commit hash: (write the hash of commit 2 here)
+- Commit hash: ee4d403
 - Description: last checks
-- Link: (paste the link of commit 2 here)
+- Link: https://github.com/adiateraly/ai-agents-final-adiateraly/commit/ee4d403
 
 ## Current Functionality
 
